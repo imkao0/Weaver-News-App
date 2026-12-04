@@ -1,9 +1,20 @@
 pluginManagement {
     includeBuild("build-logic")
+    resolutionStrategy {
+        eachPlugin {
+            // JitPack publishes the plugin marker under the repo groupId
+            // (com.github.imkao0.multiplatform-Localization), not the plugin id
+            // group (com.github.imkao0.localization), so map it explicitly.
+            if (requested.id.id == "com.github.imkao0.localization") {
+                useModule("com.github.imkao0.multiplatform-Localization:loc-gradle-plugin:${requested.version}")
+            }
+        }
+    }
     repositories {
         google()
         mavenCentral()
         gradlePluginPortal()
+        maven { url 'https://jitpack.io' }
     }
 }
 dependencyResolutionManagement {
@@ -11,6 +22,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven { url 'https://jitpack.io' }
     }
 }
 rootProject.name = "Weaver"

@@ -4,23 +4,14 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
-import javax.inject.Singleton
+import dev.mkao.weaver.data.preferences.UserPreferencesRepository
+import org.koin.dsl.module
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = "weaver_settings",
 )
 
-@Module
-@InstallIn(SingletonComponent::class)
-object PreferencesModule {
-
-    @Singleton
-    @Provides
-    fun provideDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
-        context.dataStore
+val preferencesModule = module {
+    single<DataStore<Preferences>> { get<Context>().dataStore }
+    single { UserPreferencesRepository(get(), get()) }
 }

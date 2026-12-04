@@ -13,7 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dagger.hilt.android.AndroidEntryPoint
+import com.localization.sdk.loccompose.LocalizationProvider
 import dev.mkao.weaver.data.preferences.UserPreferencesRepository
 import dev.mkao.weaver.domain.analytics.AnalyticsEvent
 import dev.mkao.weaver.domain.analytics.AnalyticsHelper
@@ -21,16 +21,12 @@ import dev.mkao.weaver.features.widget.WidgetProvider
 import dev.mkao.weaver.navigation.ArticleDeepLink
 import dev.mkao.weaver.navigation.MainScreen
 import dev.mkao.weaver.presentation.common.theme.WeaverTheme
-import javax.inject.Inject
+import org.koin.android.ext.android.inject
 
-@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    @Inject
-    lateinit var analyticsHelper: AnalyticsHelper
-
-    @Inject
-    lateinit var preferencesRepository: UserPreferencesRepository
+    private val analyticsHelper: AnalyticsHelper by inject()
+    private val preferencesRepository: UserPreferencesRepository by inject()
 
     // Pending widget deep-link, consumed once by MainScreen.
     private val pendingArticleDeepLink = mutableStateOf<ArticleDeepLink?>(null)
@@ -50,12 +46,14 @@ class MainActivity : ComponentActivity() {
             val isDarkMode by preferencesRepository.isDarkMode.collectAsStateWithLifecycle(initialValue = true)
 
             WeaverTheme(darkTheme = isDarkMode) {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    MainScreen(
-                        windowSizeClass = windowSizeClass,
-                        articleDeepLink = pendingArticleDeepLink.value,
-                        onArticleDeepLinkConsumed = { pendingArticleDeepLink.value = null },
-                    )
+                LocalizationProvider {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        MainScreen(
+                            windowSizeClass = windowSizeClass,
+                            articleDeepLink = pendingArticleDeepLink.value,
+                            onArticleDeepLinkConsumed = { pendingArticleDeepLink.value = null },
+                        )
+                    }
                 }
             }
         }

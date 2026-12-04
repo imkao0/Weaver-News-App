@@ -13,8 +13,6 @@ import dev.mkao.weaver.data.network.YouTubeFeedParser
 import dev.mkao.weaver.data.network.YouTubeRssApi
 import dev.mkao.weaver.domain.model.VideoItem
 import dev.mkao.weaver.domain.repository.VideoRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -30,8 +28,7 @@ import timber.log.Timber
  *
  * Channels are fetched in parallel; individual failures are ignored.
  */
-@Singleton
-class VideoRepositoryImpl @Inject constructor(
+class VideoRepositoryImpl(
     private val api: YouTubeRssApi,
     private val gdeltApi: GdeltApi,
     private val videoDao: VideoDao,

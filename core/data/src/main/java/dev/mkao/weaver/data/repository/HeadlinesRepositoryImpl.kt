@@ -16,8 +16,6 @@ import dev.mkao.weaver.domain.repository.PagedResult
 import dev.mkao.weaver.util.NewsCategories
 import dev.mkao.weaver.util.Result
 import dev.mkao.weaver.util.safeApiCall
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -25,8 +23,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
 
-@Singleton
-class HeadlinesRepositoryImpl @Inject constructor(
+class HeadlinesRepositoryImpl(
     private val newsApi: NewsApi,
     private val newsDao: NewsDao,
     private val crashlyticsHelper: CrashlyticsHelper,
@@ -64,6 +61,11 @@ class HeadlinesRepositoryImpl @Inject constructor(
         category: String,
         lang: String?,
     ): Result<List<Article>> {
+        val freshnessKey = freshnessKey(country, category)
+        if (isFresh(freshnessKey, TableUpdateInterval.TOP_STORIES.intervalMillis)) {
+            Timber.tag(TAG).d("Feed $freshnessKey is fresh; serving cache")
+            return cachedHeadlinesResult(category)
+        }
         return when (
             val result = safeApiCall {
                 fetchTopHeadlines(country, category, lang)
@@ -72,30 +74,26 @@ class HeadlinesRepositoryImpl @Inject constructor(
             is Result.Success -> {
                 val network = result.data.articles
                 cachePreservingBookmarks(network.map { it.asDatabaseModel(category) })
-                recordFreshness(freshnessKey(country, category))
+                recordFreshness(freshnessKey)
                 Result.Success(network.map { it.asDomainModel() })
             }
             is Result.NetworkError, is Result.GenericError, is Result.Error -> {
                 val message = "Headlines refresh failed: ${result.toErrorMessage()}"
-                Timber.tag(TAG).w("$message Serving cache.")
-                runCatching { crashlyticsHelper.log(message) }
-                val cachedEntities = if (category == "general" || category.isBlank()) {
-                    newsDao.getArticles().first()
-                } else {
-                    newsDao.getArticlesByCategory(category).first()
-                }
-                val cached = cachedEntities.asDomainModel()
-                if (cached.isNotEmpty()) {
-                    Result.Success(cached)
-                } else {
-                    Result.Error(message = message)
-                }
+                cachedHeadlinesResult(category, message)
             }
             is Result.Loading -> Result.Loading(true)
         }
     }
 
     override suspend fun refreshTopHeadlines(country: String?, category: String, lang: String?) {
+        if (isFresh(
+                freshnessKey(country, category),
+                TableUpdateInterval.TOP_STORIES.intervalMillis,
+            )
+        ) {
+            Timber.tag(TAG).d("Feed is fresh; keeping existing cache")
+            return
+        }
         when (
             val result = safeApiCall {
                 fetchTopHeadlines(country, category, lang)
@@ -112,16 +110,7 @@ class HeadlinesRepositoryImpl @Inject constructor(
         category: String,
         lang: String?,
         page: Int = NewsApi.FIRST_PAGE,
-        enforceFreshness: Boolean = true,
     ): NetworkNewsResponse {
-        val freshnessKey = freshnessKey(country, category)
-        if (enforceFreshness &&
-            page == NewsApi.FIRST_PAGE &&
-            isFresh(freshnessKey, TableUpdateInterval.TOP_STORIES.intervalMillis)
-        ) {
-            Timber.tag(TAG).d("Feed $freshnessKey is fresh; serving cache")
-            throw FreshCacheException()
-        }
         val editionCountry = country?.takeUnless { it.isBlank() }?.lowercase()
             ?: DEFAULT_COUNTRY
         return if (category.contains(",")) {
@@ -163,7 +152,7 @@ class HeadlinesRepositoryImpl @Inject constructor(
     ): Result<PagedResult> {
         return when (
             val result = safeApiCall {
-                fetchTopHeadlines(country, category, lang, page = page, enforceFreshness = false)
+                fetchTopHeadlines(country, category, lang, page = page)
             }
         ) {
             is Result.Success -> {
@@ -189,6 +178,27 @@ class HeadlinesRepositoryImpl @Inject constructor(
                 Result.Error(message = result.toErrorMessage())
             }
             is Result.Loading -> Result.Loading(true)
+        }
+    }
+
+    private suspend fun cachedHeadlinesResult(
+        category: String,
+        errorMessage: String? = null,
+    ): Result<List<Article>> {
+        if (errorMessage != null) {
+            Timber.tag(TAG).w("$errorMessage Serving cache.")
+            runCatching { crashlyticsHelper.log(errorMessage) }
+        }
+        val cachedEntities = if (category == "general" || category.isBlank()) {
+            newsDao.getArticles().first()
+        } else {
+            newsDao.getArticlesByCategory(category).first()
+        }
+        val cached = cachedEntities.asDomainModel()
+        return if (cached.isNotEmpty()) {
+            Result.Success(cached)
+        } else {
+            Result.Error(message = errorMessage ?: "Feed cache is fresh")
         }
     }
 
@@ -220,8 +230,6 @@ class HeadlinesRepositoryImpl @Inject constructor(
             ),
         )
     }
-
-    private class FreshCacheException : Exception("feed cache is fresh")
 
     companion object {
         private const val TAG = "HeadlinesRepo"
