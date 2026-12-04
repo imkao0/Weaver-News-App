@@ -50,16 +50,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
+import com.localization.sdk.generated.L10n
+import com.localization.sdk.loccompose.localizedString
 import dev.mkao.weaver.R
 import dev.mkao.weaver.domain.model.Article
+import dev.mkao.weaver.features.home.ArticleEvent
+import dev.mkao.weaver.features.home.ArticleState
+import dev.mkao.weaver.features.home.ArticleUiEvent
 import dev.mkao.weaver.presentation.common.components.cards.CardArticle
 import dev.mkao.weaver.presentation.common.components.cards.WeaverCoverFlowCard
 import dev.mkao.weaver.presentation.common.components.cards.WeaverMagazineCard
@@ -70,15 +74,12 @@ import dev.mkao.weaver.presentation.common.components.feedback.ArticleCardShimme
 import dev.mkao.weaver.presentation.common.components.feedback.BottomDialog
 import dev.mkao.weaver.presentation.common.components.feedback.WeaverHeader
 import dev.mkao.weaver.presentation.common.theme.WeaverPrimary
-import dev.mkao.weaver.features.home.ArticleEvent
-import dev.mkao.weaver.features.home.ArticleState
-import dev.mkao.weaver.features.home.ArticleUiEvent
 import dev.mkao.weaver.util.AppConstants
 import dev.mkao.weaver.util.Dimens
 import dev.mkao.weaver.util.NewsCategories
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
-import kotlin.time.Duration.Companion.milliseconds
 
 private const val SHIMMER_PLACEHOLDER_COUNT = 3
 private const val SINGLE_COLUMN_COUNT = 1
@@ -118,7 +119,7 @@ fun DashBoard(
     onSettingsClick: () -> Unit,
     onEditionClick: () -> Unit,
     windowSizeClass: WindowSizeClass,
-    viewModel: HomeViewModel = hiltViewModel(),
+    viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val uiState = rememberDashBoardUiState()
@@ -299,7 +300,7 @@ private fun TopNewsFeed(
         }
         state.articles.isEmpty() -> {
             ErrorContent(
-                message = state.error ?: stringResource(R.string.no_articles_available),
+                message = state.error ?: localizedString(L10n.no_articles_available),
                 onRetry = onRefresh,
             )
         }
@@ -470,7 +471,7 @@ private fun WeaverHomeTopBar(
         ) {
             Icon(
                 imageVector = Icons.Outlined.Menu,
-                contentDescription = stringResource(R.string.menu),
+                contentDescription = localizedString(L10n.menu),
                 tint = Color.DarkGray,
                 modifier = Modifier.size(Dimens.StandardIconSize),
             )
@@ -501,7 +502,7 @@ private fun WeaverHomeTopBar(
             IconButton(onClick = onGlobeClick) {
                 Icon(
                     painter = painterResource(R.drawable.ic_globe),
-                    contentDescription = stringResource(R.string.select_edition),
+                    contentDescription = localizedString(L10n.select_edition),
                     tint = Color.DarkGray,
                     modifier = Modifier.size(Dimens.MediumIconSize),
                 )

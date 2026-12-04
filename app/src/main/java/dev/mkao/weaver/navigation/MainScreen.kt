@@ -2,7 +2,6 @@ package dev.mkao.weaver.navigation
 
 import android.Manifest
 import android.os.Build
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,11 +30,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -44,6 +42,9 @@ import androidx.window.core.layout.WindowSizeClass
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
+import com.localization.sdk.generated.L10n
+import com.localization.sdk.loccommon.StringKey
+import com.localization.sdk.loccompose.localizedString
 import dev.mkao.weaver.R
 import dev.mkao.weaver.features.details.DetailScreen
 import dev.mkao.weaver.presentation.common.theme.WeaverBackground
@@ -61,7 +62,7 @@ fun MainScreen(
     windowSizeClass: WindowSizeClass,
     articleDeepLink: ArticleDeepLink? = null,
     onArticleDeepLinkConsumed: () -> Unit = {},
-    viewModel: MainViewModel = hiltViewModel(),
+    viewModel: MainViewModel = koinViewModel(),
 ) {
     val isOnboardingCompleted by viewModel.isOnboardingCompleted.collectAsStateWithLifecycle(initialValue = null)
 
@@ -179,13 +180,13 @@ private fun MainScreenWithNavSuite(
                     icon = {
                         Icon(
                             painter = painterResource(destination.icon),
-                            contentDescription = stringResource(destination.label),
+                            contentDescription = localizedString(destination.label),
                             modifier = Modifier.size(24.dp),
                         )
                     },
                     label = {
                         Text(
-                            text = stringResource(destination.label),
+                            text = localizedString(destination.label),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
                             maxLines = 1,
@@ -298,14 +299,14 @@ private fun navigateToTopLevel(
 }
 
 enum class AppDestination(
-    @StringRes val label: Int,
+    val label: StringKey,
     val icon: Int,
 ) {
-    HOME(R.string.nav_home, R.drawable.ic_home),
-    VIDEO_FEED(R.string.nav_video_feed, R.drawable.ic_play_outline),
-    SEARCH(R.string.nav_search, R.drawable.ic_search),
-    CATEGORIES(R.string.nav_categories, R.drawable.ic_sliders),
-    BOOKMARKS(R.string.nav_bookmarks, R.drawable.bookmark),
+    HOME(L10n.nav_home, R.drawable.ic_home),
+    VIDEO_FEED(L10n.nav_video_feed, R.drawable.ic_play_outline),
+    SEARCH(L10n.nav_search, R.drawable.ic_search),
+    CATEGORIES(L10n.nav_categories, R.drawable.ic_sliders),
+    BOOKMARKS(L10n.nav_bookmarks, R.drawable.bookmark),
 }
 
 /** Notification-permission request (Android 13+). */

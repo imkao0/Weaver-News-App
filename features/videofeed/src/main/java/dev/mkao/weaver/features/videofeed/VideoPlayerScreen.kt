@@ -41,12 +41,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
@@ -54,11 +53,12 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import com.localization.sdk.generated.L10n
+import com.localization.sdk.loccompose.localizedString
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.options.IFramePlayerOptions
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
-import dev.mkao.weaver.R
 import dev.mkao.weaver.domain.model.VideoItem
 import dev.mkao.weaver.util.Dimens
 import dev.mkao.weaver.util.calculateElapsedTime
@@ -90,7 +90,7 @@ private const val IFRAME_CAPTIONS_DISABLED = 0
 fun VideoPlayerScreen(
     initialVideoId: String,
     onClose: () -> Unit,
-    viewModel: VideoPlayerViewModel = hiltViewModel(),
+    viewModel: VideoPlayerViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -108,7 +108,7 @@ fun VideoPlayerScreen(
             }
             state.videos.isEmpty() -> {
                 Text(
-                    text = stringResource(R.string.no_videos_available),
+                    text = localizedString(L10n.no_videos_available),
                     color = Color.White,
                     modifier = Modifier.align(Alignment.Center),
                 )
@@ -162,7 +162,7 @@ fun VideoPlayerScreen(
         ) {
             Icon(
                 imageVector = Icons.Filled.Close,
-                contentDescription = stringResource(R.string.close_player),
+                contentDescription = localizedString(L10n.close_player),
                 tint = Color.White,
             )
         }
@@ -280,9 +280,7 @@ private fun VideoActionRail(
         ActionButton(
             icon = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
             tint = if (isFavorite) HeartActive else Color.White,
-            contentDescription = stringResource(
-                if (isFavorite) R.string.remove_from_favorites else R.string.add_to_favorites,
-            ),
+            contentDescription = localizedString(if (isFavorite) L10n.remove_from_favorites else L10n.add_to_favorites),
             onClick = onToggleFavorite,
         )
         ShareAction(video = video)
@@ -319,7 +317,7 @@ private fun ShareAction(video: VideoItem) {
     ActionButton(
         icon = Icons.Filled.Send,
         tint = Color.White,
-        contentDescription = stringResource(R.string.share_video),
+        contentDescription = localizedString(L10n.share_video),
         onClick = {
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"

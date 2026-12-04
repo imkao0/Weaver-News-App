@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.PersonAddAlt
@@ -49,17 +50,20 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
-import dev.mkao.weaver.features.settings.BuildConfig
+import com.localization.sdk.generated.L10n
+import com.localization.sdk.loccommon.LocaleTag
+import com.localization.sdk.loccompose.localizedString
+import com.localization.sdk.loccore.LocalizationInjection
 import dev.mkao.weaver.R
+import dev.mkao.weaver.localization.WeaverLocalization
 import dev.mkao.weaver.presentation.common.components.feedback.WeaverHeader
 import dev.mkao.weaver.presentation.common.components.feedback.WeaverSwitch
 import dev.mkao.weaver.presentation.common.theme.WeaverOutline
 import dev.mkao.weaver.presentation.common.theme.WeaverPrimary
+import org.koin.androidx.compose.koinViewModel
 import timber.log.Timber
 
 private const val FACEBOOK_PACKAGE = "com.facebook.katana"
@@ -76,6 +80,7 @@ private data class SettingsState(
     val pushEnabled: Boolean,
     val darkModeEnabled: Boolean,
     val preferredLayout: String,
+    val localeLabel: String,
 )
 
 private data class SettingsActions(
@@ -83,6 +88,7 @@ private data class SettingsActions(
     val onTogglePushNotifications: (Boolean) -> Unit,
     val onToggleDarkMode: (Boolean) -> Unit,
     val onShowLayoutDialog: () -> Unit,
+    val onShowLanguageDialog: () -> Unit,
     val onShowConsentDialog: () -> Unit,
     val onAboutClick: () -> Unit,
 )
@@ -96,12 +102,14 @@ fun SettingsScreen(
     onAboutClick: () -> Unit,
     onBlockedSourcesClick: () -> Unit,
     onBackPressed: () -> Unit = {},
-    viewModel: SettingsViewModel = hiltViewModel(),
+    viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val darkModeEnabled by viewModel.isDarkMode.collectAsState()
     val pushEnabled by viewModel.isPushNotificationsEnabled.collectAsState()
     val preferredLayout by viewModel.preferredLayout.collectAsState()
+    val localeOverride by WeaverLocalization.localeOverride.collectAsState()
     var showLayoutDialog by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
     var showConsentDialog by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -117,7 +125,7 @@ fun SettingsScreen(
                     IconButton(onClick = onBackPressed) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(R.string.arrow_forward),
+                            contentDescription = localizedString(L10n.arrow_forward),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
@@ -135,12 +143,15 @@ fun SettingsScreen(
                 pushEnabled = pushEnabled,
                 darkModeEnabled = darkModeEnabled,
                 preferredLayout = preferredLayout,
+                localeLabel = localeOverride?.let(WeaverLocalization::displayName)
+                    ?: localizedString(L10n.system_default),
             ),
             actions = SettingsActions(
                 onBlockedSourcesClick = onBlockedSourcesClick,
                 onTogglePushNotifications = viewModel::togglePushNotifications,
                 onToggleDarkMode = viewModel::toggleDarkMode,
                 onShowLayoutDialog = { showLayoutDialog = true },
+                onShowLanguageDialog = { showLanguageDialog = true },
                 onShowConsentDialog = { showConsentDialog = true },
                 onAboutClick = onAboutClick,
             ),
@@ -156,6 +167,14 @@ fun SettingsScreen(
             preferredLayout = preferredLayout,
             onLayoutSelected = viewModel::setPreferredLayout,
             onDismiss = { showLayoutDialog = false },
+        )
+    }
+
+    if (showLanguageDialog) {
+        LanguageDialog(
+            currentOverride = localeOverride,
+            onLocaleSelected = WeaverLocalization::setLocale,
+            onDismiss = { showLanguageDialog = false },
         )
     }
 }
@@ -179,16 +198,24 @@ private fun LazyListScope.generalSection(state: SettingsState, actions: Settings
     item {
         SettingsRow(
             icon = Icons.Outlined.Block,
-            label = stringResource(R.string.blocked_sources),
+            label = localizedString(L10n.blocked_sources),
             onClick = actions.onBlockedSourcesClick,
         )
     }
     item {
         SettingsToggleRow(
             icon = Icons.Outlined.NotificationsNone,
-            label = stringResource(R.string.push_notifications),
+            label = localizedString(L10n.push_notifications),
             checked = state.pushEnabled,
             onCheckedChange = actions.onTogglePushNotifications,
+        )
+    }
+    item {
+        SettingsRow(
+            icon = Icons.Outlined.Language,
+            label = localizedString(L10n.language),
+            subLabel = state.localeLabel,
+            onClick = actions.onShowLanguageDialog,
         )
     }
 }
@@ -198,21 +225,21 @@ private fun LazyListScope.feedSection(state: SettingsState, actions: SettingsAct
         val context = LocalContext.current
         SettingsRow(
             icon = Icons.Outlined.Feedback,
-            label = stringResource(R.string.feedback),
+            label = localizedString(L10n.feedback),
             onClick = { launchFeedbackIntent(context) },
         )
     }
     item {
         SettingsRow(
             icon = Icons.Outlined.ViewAgenda,
-            label = stringResource(R.string.feed_styles),
+            label = localizedString(L10n.feed_styles),
             subLabel = when (state.preferredLayout) {
-                "compact" -> stringResource(R.string.layout_compact)
-                "text-under" -> stringResource(R.string.layout_text_under)
-                "magazine" -> stringResource(R.string.layout_magazine)
-                "coverflow" -> stringResource(R.string.layout_coverflow)
-                "masonry" -> stringResource(R.string.layout_masonry)
-                else -> stringResource(R.string.layout_comfortable)
+                "compact" -> localizedString(L10n.layout_compact)
+                "text-under" -> localizedString(L10n.layout_text_under)
+                "magazine" -> localizedString(L10n.layout_magazine)
+                "coverflow" -> localizedString(L10n.layout_coverflow)
+                "masonry" -> localizedString(L10n.layout_masonry)
+                else -> localizedString(L10n.layout_comfortable)
             },
             onClick = actions.onShowLayoutDialog,
         )
@@ -220,7 +247,7 @@ private fun LazyListScope.feedSection(state: SettingsState, actions: SettingsAct
     item {
         SettingsToggleRow(
             icon = Icons.Outlined.DarkMode,
-            label = stringResource(R.string.dark_mode),
+            label = localizedString(L10n.dark_mode),
             checked = state.darkModeEnabled,
             onCheckedChange = actions.onToggleDarkMode,
         )
@@ -232,7 +259,7 @@ private fun LazyListScope.socialSection() {
         val context = LocalContext.current
         SettingsRow(
             icon = Icons.Outlined.PersonAddAlt,
-            label = stringResource(R.string.invite_friends_to_weaver),
+            label = localizedString(L10n.invite_friends_to_weaver),
             onClick = { launchShareIntent(context, null) },
         )
     }
@@ -240,7 +267,7 @@ private fun LazyListScope.socialSection() {
         val context = LocalContext.current
         SettingsRow(
             painter = painterResource(R.drawable.ic_facebook_circle),
-            label = stringResource(R.string.weaver_on_facebook),
+            label = localizedString(L10n.weaver_on_facebook),
             onClick = {
                 launchSocial(context, FACEBOOK_PACKAGE, FACEBOOK_URL)
             },
@@ -250,7 +277,7 @@ private fun LazyListScope.socialSection() {
         val context = LocalContext.current
         SettingsRow(
             painter = painterResource(R.drawable.ic_instagram),
-            label = stringResource(R.string.weaver_on_instagram),
+            label = localizedString(L10n.weaver_on_instagram),
             onClick = {
                 launchSocial(context, INSTAGRAM_PACKAGE, INSTAGRAM_URL)
             },
@@ -260,7 +287,7 @@ private fun LazyListScope.socialSection() {
         val context = LocalContext.current
         SettingsRow(
             painter = painterResource(R.drawable.ic_tiktok),
-            label = stringResource(R.string.weaver_on_tiktok),
+            label = localizedString(L10n.weaver_on_tiktok),
             onClick = {
                 launchSocial(context, TIKTOK_PACKAGE, TIKTOK_URL)
             },
@@ -273,21 +300,21 @@ private fun LazyListScope.legalSection(actions: SettingsActions) {
         val context = LocalContext.current
         SettingsRow(
             icon = Icons.Outlined.Lock,
-            label = stringResource(R.string.privacy_and_conditions),
+            label = localizedString(L10n.privacy_and_conditions),
             onClick = { launchUrl(context, PRIVACY_POLICY_URL) },
         )
     }
     item {
         SettingsRow(
             icon = Icons.Outlined.Description,
-            label = stringResource(R.string.manage_consent),
+            label = localizedString(L10n.manage_consent),
             onClick = actions.onShowConsentDialog,
         )
     }
     item {
         SettingsRow(
             icon = Icons.Outlined.Info,
-            label = stringResource(R.string.about_weaver),
+            label = localizedString(L10n.about_weaver),
             onClick = actions.onAboutClick,
         )
     }
@@ -296,7 +323,7 @@ private fun LazyListScope.legalSection(actions: SettingsActions) {
 private fun LazyListScope.versionFooter() {
     item {
         Text(
-            text = stringResource(R.string.version) + " " + BuildConfig.VERSION_NAME,
+            text = localizedString(L10n.version) + " " + BuildConfig.VERSION_NAME,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 12.sp,
@@ -308,21 +335,21 @@ private fun LazyListScope.versionFooter() {
 private fun ConsentDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.manage_consent), fontWeight = FontWeight.Bold) },
+        title = { Text(text = localizedString(L10n.manage_consent), fontWeight = FontWeight.Bold) },
         text = {
             Text(
-                text = stringResource(R.string.manage_consent_summary),
+                text = localizedString(L10n.manage_consent_summary),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.accept_all), color = MaterialTheme.colorScheme.primary)
+                Text(localizedString(L10n.accept_all), color = MaterialTheme.colorScheme.primary)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.reject_optional), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(localizedString(L10n.reject_optional), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
     )
@@ -336,11 +363,11 @@ private fun FeedStyleDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.feed_style)) },
+        title = { Text(text = localizedString(L10n.feed_style)) },
         text = {
             Column {
                 LayoutOptionRow(
-                    label = stringResource(R.string.layout_comfortable),
+                    label = localizedString(L10n.layout_comfortable),
                     isSelected = preferredLayout == "comfortable" || preferredLayout == "default",
                     onClick = {
                         onLayoutSelected("comfortable")
@@ -348,7 +375,7 @@ private fun FeedStyleDialog(
                     },
                 )
                 LayoutOptionRow(
-                    label = stringResource(R.string.layout_compact),
+                    label = localizedString(L10n.layout_compact),
                     isSelected = preferredLayout == "compact",
                     onClick = {
                         onLayoutSelected("compact")
@@ -356,7 +383,7 @@ private fun FeedStyleDialog(
                     },
                 )
                 LayoutOptionRow(
-                    label = stringResource(R.string.layout_text_under),
+                    label = localizedString(L10n.layout_text_under),
                     isSelected = preferredLayout == "text-under",
                     onClick = {
                         onLayoutSelected("text-under")
@@ -364,7 +391,7 @@ private fun FeedStyleDialog(
                     },
                 )
                 LayoutOptionRow(
-                    label = stringResource(R.string.layout_magazine),
+                    label = localizedString(L10n.layout_magazine),
                     isSelected = preferredLayout == "magazine",
                     onClick = {
                         onLayoutSelected("magazine")
@@ -372,7 +399,7 @@ private fun FeedStyleDialog(
                     },
                 )
                 LayoutOptionRow(
-                    label = stringResource(R.string.layout_coverflow),
+                    label = localizedString(L10n.layout_coverflow),
                     isSelected = preferredLayout == "coverflow",
                     onClick = {
                         onLayoutSelected("coverflow")
@@ -380,13 +407,49 @@ private fun FeedStyleDialog(
                     },
                 )
                 LayoutOptionRow(
-                    label = stringResource(R.string.layout_masonry),
+                    label = localizedString(L10n.layout_masonry),
                     isSelected = preferredLayout == "masonry",
                     onClick = {
                         onLayoutSelected("masonry")
                         onDismiss()
                     },
                 )
+            }
+        },
+        confirmButton = {},
+    )
+}
+
+@Composable
+private fun LanguageDialog(
+    currentOverride: LocaleTag?,
+    onLocaleSelected: (LocaleTag?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val locales = remember { WeaverLocalization.supportedLocales.sortedBy { it.tag } }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = localizedString(L10n.language), fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                LayoutOptionRow(
+                    label = localizedString(L10n.system_default),
+                    isSelected = currentOverride == null,
+                    onClick = {
+                        onLocaleSelected(null)
+                        onDismiss()
+                    },
+                )
+                locales.forEach { tag ->
+                    LayoutOptionRow(
+                        label = WeaverLocalization.displayName(tag),
+                        isSelected = currentOverride?.tag == tag.tag,
+                        onClick = {
+                            onLocaleSelected(tag)
+                            onDismiss()
+                        },
+                    )
+                }
             }
         },
         confirmButton = {},
@@ -529,11 +592,19 @@ private fun launchFeedbackIntent(context: Context) {
 fun launchShareIntent(context: Context, packageName: String?) {
     val shareIntent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, context.getString(R.string.hey_check_out_this_awesome_app))
+        putExtra(
+            Intent.EXTRA_TEXT,
+            LocalizationInjection.instance.stringsManager.getString(L10n.hey_check_out_this_awesome_app),
+        )
         packageName?.let { setPackage(it) }
     }
     try {
-        context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.share_via)))
+        context.startActivity(
+            Intent.createChooser(
+                shareIntent,
+                LocalizationInjection.instance.stringsManager.getString(L10n.share_via),
+            ),
+        )
     } catch (e: ActivityNotFoundException) {
         Timber.tag(TAG).w(e, "No share chooser available; launching app directly.")
         packageName?.let { pkg ->

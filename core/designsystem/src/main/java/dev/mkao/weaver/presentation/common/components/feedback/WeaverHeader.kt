@@ -15,11 +15,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.localization.sdk.generated.L10n
+import com.localization.sdk.loccompose.localizedString
 import dev.mkao.weaver.designsystem.R
 
 /** Brand header with the centered wordmark and logo glyph. */
@@ -45,7 +46,7 @@ fun WeaverHeader(
         )
         Image(
             painter = painterResource(id = R.drawable.ic_logo),
-            contentDescription = stringResource(R.string.weaver),
+            contentDescription = localizedString(L10n.weaver),
             modifier = Modifier.size(logoSize),
         )
         Text(

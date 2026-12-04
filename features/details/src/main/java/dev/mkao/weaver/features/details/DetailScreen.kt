@@ -56,7 +56,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.rememberAsyncImagePainter
 import dev.mkao.weaver.presentation.common.components.feedback.sourceChipColor
@@ -76,7 +76,7 @@ private const val STICKY_HEADER_SCROLL_THRESHOLD = 0.9f
 fun DetailScreen(
     articleUrl: String,
     onBackPressed: () -> Unit,
-    viewModel: DetailViewModel = hiltViewModel(),
+    viewModel: DetailViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current

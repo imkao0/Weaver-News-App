@@ -31,13 +31,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.localization.sdk.generated.L10n
+import com.localization.sdk.loccompose.localizedString
 import dev.mkao.weaver.R
 import dev.mkao.weaver.domain.model.VideoItem
 import dev.mkao.weaver.presentation.common.components.feedback.ArticleCardShimmerEffect
@@ -64,7 +65,7 @@ private const val RETRY_BUTTON_TEXT_ARGB = 0xFF0B3C4E
 @Composable
 fun VideoFeedScreen(
     onVideoClick: (VideoItem) -> Unit = {},
-    viewModel: VideoFeedViewModel = hiltViewModel(),
+    viewModel: VideoFeedViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -203,7 +204,7 @@ private fun VideoFeedEmpty(onRetry: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = stringResource(R.string.no_videos_available),
+                text = localizedString(L10n.no_videos_available),
                 color = WeaverTextSecondary,
             )
             Button(
@@ -214,7 +215,7 @@ private fun VideoFeedEmpty(onRetry: () -> Unit, modifier: Modifier = Modifier) {
                 ),
             ) {
                 Text(
-                    text = stringResource(R.string.retry),
+                    text = localizedString(L10n.retry),
                     color = RETRY_BUTTON_TEXT_COLOR,
                     fontWeight = FontWeight.Bold,
                 )

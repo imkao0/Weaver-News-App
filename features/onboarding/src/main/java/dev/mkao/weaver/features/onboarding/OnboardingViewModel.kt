@@ -2,18 +2,17 @@ package dev.mkao.weaver.features.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.mkao.weaver.data.preferences.UserPreferencesRepository
 import dev.mkao.weaver.domain.analytics.AnalyticsEvent
 import dev.mkao.weaver.domain.analytics.AnalyticsHelper
+import dev.mkao.weaver.features.shared.LanguageConstants
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class OnboardingViewModel @Inject constructor(
+class OnboardingViewModel(
     private val preferencesRepository: UserPreferencesRepository,
     private val analyticsHelper: AnalyticsHelper,
 ) : ViewModel() {
@@ -22,7 +21,26 @@ class OnboardingViewModel @Inject constructor(
     val state = _state.asStateFlow()
 
     init {
+        val (language, country) = deviceDefaultEdition()
+        _state.value = OnboardingState(
+            selectedCountryCode = country,
+            selectedLanguageCode = language,
+        )
         analyticsHelper.logEvent(AnalyticsEvent.OnboardingStarted)
+    }
+
+    /**
+     * Suggests a news edition from the device locale: the device language picks
+     * the edition, and the device region picks the country when that edition
+     * serves it. Falls back to en/US for unsupported languages.
+     */
+    private fun deviceDefaultEdition(): Pair<String, String> {
+        val locale = Locale.getDefault()
+        val edition = LanguageConstants.languages.firstOrNull { it.code == locale.language }
+            ?: return FALLBACK_LANGUAGE to FALLBACK_COUNTRY
+        val country = edition.abbreviations.firstOrNull { it.equals(locale.country, ignoreCase = true) }
+            ?: edition.abbreviations.first()
+        return edition.code to country
     }
 
     fun onStepCompleted(step: Int) {
@@ -76,9 +94,12 @@ class OnboardingViewModel @Inject constructor(
 }
 
 data class OnboardingState(
-    val selectedCountryCode: String = "US",
-    val selectedLanguageCode: String = "en",
+    val selectedCountryCode: String = FALLBACK_COUNTRY,
+    val selectedLanguageCode: String = FALLBACK_LANGUAGE,
     val selectedTopics: Set<String> = emptySet(),
     val selectedLayout: String = "default",
     val isFinished: Boolean = false,
 )
+
+private const val FALLBACK_LANGUAGE = "en"
+private const val FALLBACK_COUNTRY = "US"
