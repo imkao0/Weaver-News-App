@@ -1,6 +1,5 @@
 package dev.mkao.weaver.data.network
 
-import dev.mkao.weaver.data.BuildConfig
 import dev.mkao.weaver.data.network.model.NetworkNewsResponse
 import retrofit2.http.GET
 import retrofit2.http.Query
@@ -21,7 +20,6 @@ interface NewsApi {
         @Query("lang") language: String? = null,
         @Query("max") max: Int = DEFAULT_PAGE_SIZE,
         @Query("page") page: Int = FIRST_PAGE,
-        @Query("apikey") apiKey: String = BuildConfig.GNEWS_API_KEY,
     ): NetworkNewsResponse
 
     @GET("search")
@@ -31,11 +29,11 @@ interface NewsApi {
         @Query("country") country: String? = null,
         @Query("max") max: Int = DEFAULT_PAGE_SIZE,
         @Query("page") page: Int = FIRST_PAGE,
-        @Query("apikey") apiKey: String = BuildConfig.GNEWS_API_KEY,
     ): NetworkNewsResponse
 
     companion object {
         const val BASE_URL = "https://gnews.io/api/v4/"
+        const val GNEWS_HOST = "gnews.io"
         const val DEFAULT_PAGE_SIZE = 10
         const val FIRST_PAGE = 1
     }
