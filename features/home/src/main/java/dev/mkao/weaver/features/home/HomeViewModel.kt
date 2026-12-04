@@ -2,7 +2,6 @@ package dev.mkao.weaver.features.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.mkao.weaver.data.preferences.UserPreferencesRepository
 import dev.mkao.weaver.domain.analytics.AnalyticsEvent
 import dev.mkao.weaver.domain.analytics.AnalyticsHelper
@@ -29,10 +28,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class HomeViewModel @Inject constructor(
+class HomeViewModel(
     private val repository: HeadlinesRepository,
     private val bookmarksRepository: BookmarksRepository,
     private val preferencesRepository: UserPreferencesRepository,

@@ -2,7 +2,6 @@ package dev.mkao.weaver.features.bookmarks
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.mkao.weaver.domain.analytics.AnalyticsEvent
 import dev.mkao.weaver.domain.analytics.AnalyticsHelper
 import dev.mkao.weaver.domain.model.Article
@@ -13,10 +12,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class BookmarkViewModel @Inject constructor(
+class BookmarkViewModel(
     private val repository: BookmarksRepository,
     private val analyticsHelper: AnalyticsHelper,
 ) : ViewModel() {

@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.weaver.android.library)
-    alias(libs.plugins.weaver.android.hilt)
+    alias(libs.plugins.weaver.android.koin)
 }
 
 android {

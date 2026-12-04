@@ -27,17 +27,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
-import dev.mkao.weaver.R
+import org.koin.androidx.compose.koinViewModel
+import com.localization.sdk.generated.L10n
+import com.localization.sdk.loccompose.localizedString
 import dev.mkao.weaver.presentation.common.components.feedback.WeaverHeader
 
 @Composable
 fun BlockedSourcesScreen(
     onBackPressed: () -> Unit,
-    viewModel: BlockedSourcesViewModel = hiltViewModel(),
+    viewModel: BlockedSourcesViewModel = koinViewModel(),
 ) {
     val blockedSources by viewModel.blockedSources.collectAsState()
 
@@ -54,7 +54,7 @@ fun BlockedSourcesScreen(
                     IconButton(onClick = onBackPressed) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(R.string.arrow_forward),
+                            contentDescription = localizedString(L10n.arrow_forward),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }

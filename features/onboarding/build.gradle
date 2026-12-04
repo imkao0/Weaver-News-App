@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.weaver.android.library)
     alias(libs.plugins.weaver.android.library.compose)
-    alias(libs.plugins.weaver.android.hilt)
+    alias(libs.plugins.weaver.android.koin)
 }
 
 android {
@@ -17,7 +17,7 @@ dependencies {
 
     implementation libs.androidx.lifecycle.runtime.compose
     implementation libs.androidx.lifecycle.viewmodel.compose
-    implementation libs.android.hilt.navigation.compose
+    implementation libs.koin.androidx.compose
     implementation libs.material.icons.extended
     implementation libs.coil.compose
     implementation libs.androidx.window.core

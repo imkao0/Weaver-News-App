@@ -7,9 +7,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -18,10 +15,9 @@ import kotlinx.coroutines.flow.map
  * (SharedPreferences). Persists the user's news edition (language + country)
  * transactionally via DataStore.
  */
-@Singleton
-class UserPreferencesRepository @Inject constructor(
+class UserPreferencesRepository(
     private val dataStore: DataStore<Preferences>,
-    @ApplicationContext private val context: Context,
+    private val context: Context,
 ) {
     private object Keys {
         val LANGUAGE_CODE = stringPreferencesKey("language_code")

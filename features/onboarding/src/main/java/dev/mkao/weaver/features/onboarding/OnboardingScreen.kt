@@ -57,7 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
@@ -75,6 +75,7 @@ import dev.mkao.weaver.presentation.common.theme.WeaverChipWorld
 import dev.mkao.weaver.features.shared.LanguageConstants
 import dev.mkao.weaver.util.NewsCategories
 import kotlinx.coroutines.launch
+import org.koin.androidx.compose.koinViewModel
 
 private const val PAGE_WELCOME = 0
 private const val PAGE_COUNTRY = 1
@@ -97,7 +98,7 @@ private const val PREVIEW_ACCENT_ALPHA = 0.5f
 fun OnboardingScreen(
     onFinished: () -> Unit,
     windowSizeClass: WindowSizeClass,
-    viewModel: OnboardingViewModel = hiltViewModel(),
+    viewModel: OnboardingViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pagerState = rememberPagerState(pageCount = { PAGE_COUNT })

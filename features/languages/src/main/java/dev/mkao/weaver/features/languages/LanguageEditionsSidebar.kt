@@ -43,22 +43,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import dev.mkao.weaver.R
+import com.localization.sdk.generated.L10n
+import com.localization.sdk.loccompose.localizedString
+import dev.mkao.weaver.features.home.ArticleEvent
+import dev.mkao.weaver.features.home.HomeViewModel
+import dev.mkao.weaver.features.shared.LanguageConstants.countryMap
+import dev.mkao.weaver.features.shared.LanguageConstants.languages
 import dev.mkao.weaver.presentation.common.theme.WeaverOkGradientEnd
 import dev.mkao.weaver.presentation.common.theme.WeaverOkGradientStart
 import dev.mkao.weaver.presentation.common.theme.WeaverOkText
 import dev.mkao.weaver.presentation.common.theme.WeaverPrimary
 import dev.mkao.weaver.presentation.common.theme.WeaverSecondary
-import dev.mkao.weaver.features.home.HomeViewModel
-import dev.mkao.weaver.features.home.ArticleEvent
-import dev.mkao.weaver.features.shared.LanguageConstants.countryMap
-import dev.mkao.weaver.features.shared.LanguageConstants.languages
 
 /**
  * "Select edition" country picker: theme-aware back chevron + centered title,
@@ -68,7 +68,7 @@ import dev.mkao.weaver.features.shared.LanguageConstants.languages
 @Composable
 fun LanguageEditionsSidebar(
     onBack: () -> Unit,
-    viewModel: HomeViewModel = hiltViewModel(),
+    viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -156,12 +156,12 @@ private fun EditionHeader(onBack: () -> Unit) {
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = stringResource(R.string.arrow_forward),
+                contentDescription = localizedString(L10n.arrow_forward),
                 tint = MaterialTheme.colorScheme.primary,
             )
         }
         Text(
-            text = stringResource(R.string.select_edition),
+            text = localizedString(L10n.select_edition),
             color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
@@ -234,7 +234,7 @@ private fun EditionSearchField(query: String, onQueryChange: (String) -> Unit) {
             ),
         placeholder = {
             Text(
-                text = stringResource(R.string.search),
+                text = localizedString(L10n.search),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
@@ -307,7 +307,7 @@ private fun ConfirmEditionButton(onConfirm: () -> Unit, modifier: Modifier = Mod
         shape = RoundedCornerShape(28.dp),
     ) {
         Text(
-            text = stringResource(R.string.confirm),
+            text = localizedString(L10n.confirm),
             color = WeaverOkText,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,

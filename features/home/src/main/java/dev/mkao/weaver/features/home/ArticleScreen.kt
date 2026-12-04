@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,22 +40,22 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.mkao.weaver.R
+import com.localization.sdk.generated.L10n
+import com.localization.sdk.loccompose.localizedString
 import dev.mkao.weaver.domain.model.Article
+import dev.mkao.weaver.features.home.ArticleEvent
+import dev.mkao.weaver.features.home.ArticleState
+import dev.mkao.weaver.features.shared.SearchAppBar
 import dev.mkao.weaver.presentation.common.components.cards.CardArticle
 import dev.mkao.weaver.presentation.common.components.feedback.ArticleCardShimmerEffect
 import dev.mkao.weaver.presentation.common.components.feedback.BottomDialog
 import dev.mkao.weaver.presentation.common.components.feedback.TintedTextButton
-import dev.mkao.weaver.features.home.ArticleEvent
-import dev.mkao.weaver.features.home.ArticleState
-import dev.mkao.weaver.features.shared.SearchAppBar
 import dev.mkao.weaver.util.NewsCategories
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -63,7 +64,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ArticleScreen(
     onArticleClick: (Article) -> Unit,
-    viewModel: HomeViewModel = hiltViewModel(),
+    viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val screenState = rememberArticleScreenState()
@@ -110,13 +111,13 @@ private fun ArticleScreenTopBar() {
         horizontalAlignment = Alignment.Start,
     ) {
         Text(
-            text = stringResource(R.string.discover),
+            text = localizedString(L10n.discover),
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,
         )
         Text(
-            text = stringResource(R.string.fresh_stories_and_bold_ideas_to_help_you_live_curiously),
+            text = localizedString(L10n.fresh_stories_and_bold_ideas_to_help_you_live_curiously),
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
@@ -287,6 +288,7 @@ private fun ArticleBottomSheet(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun rememberArticleScreenState(
     categories: List<NewsCategories> = NewsCategories.values().toList(),
@@ -294,32 +296,29 @@ fun rememberArticleScreenState(
     focusManager: FocusManager = LocalFocusManager.current,
     focusRequester: FocusRequester = remember { FocusRequester() },
     keyboardController: SoftwareKeyboardController? = LocalSoftwareKeyboardController.current,
+    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
 ): ArticleScreenState {
-    val density = LocalDensity.current
-    return remember {
+    return remember(sheetState) {
         ArticleScreenState(
             categories = categories,
             coroutineScope = coroutineScope,
             focusManager = focusManager,
             focusRequester = focusRequester,
             keyboardController = keyboardController,
-            density = density,
+            sheetState = sheetState,
         )
     }
 }
 
-class ArticleScreenState(
+class ArticleScreenState @OptIn(ExperimentalMaterial3Api::class) constructor(
     val categories: List<NewsCategories>,
     private val coroutineScope: CoroutineScope,
     private val focusManager: FocusManager,
     val focusRequester: FocusRequester,
     private val keyboardController: SoftwareKeyboardController?,
-    private val density: Density,
+    @OptIn(ExperimentalMaterial3Api::class) val sheetState: SheetState,
 ) {
     var shouldBottomSheetShow by mutableStateOf(false)
-
-    @OptIn(ExperimentalMaterial3Api::class)
-    val sheetState = SheetState(skipPartiallyExpanded = true, density = density)
 
     fun hideKeyboardAndClearFocus() {
         keyboardController?.hide()

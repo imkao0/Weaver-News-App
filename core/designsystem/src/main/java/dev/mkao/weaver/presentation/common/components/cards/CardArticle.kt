@@ -25,13 +25,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.localization.sdk.generated.L10n
+import com.localization.sdk.loccompose.localizedString
 import dev.mkao.weaver.designsystem.R
 import dev.mkao.weaver.domain.model.Article
 import dev.mkao.weaver.presentation.common.components.feedback.sourceChipColor
@@ -107,7 +108,7 @@ fun CardArticle(
                 )
                 Spacer(modifier = Modifier.height(Dimens.PaddingTiny))
                 Text(
-                    text = article.description ?: stringResource(R.string.Error404),
+                    text = article.description ?: localizedString(L10n.Error404),
                     style = MaterialTheme.typography.labelMedium,
                     maxLines = AppConstants.MaxLinesTitle,
                     color = chip.onSurfaceVariant,

@@ -21,8 +21,8 @@
 [versions]
 # --- Build platform ---
 androidGradlePlugin = "8.13.2"          # pinned to 8.9.1 — the minimum the Navigation3/lifecycle 2.10 stack requires; stays on the Gradle 8.x line
-kotlin = "2.4.21"
-ksp = "2.3.13"                   # must match the Kotlin 2.2.10 compiler
+kotlin = "2.2.10"
+ksp = "2.2.10-2.0.2"                   # must match the Kotlin 2.2.10 compiler
 ktlint = "12.3.0"
 detekt = "1.23.8"
 gmsPlugin = "4.5.0"
@@ -31,19 +31,19 @@ firebasePerfGradlePlugin = "1.4.2"
 baselineProfile = "1.5.0"              # latest stable compatible with AGP 8.7.3
 
 # --- AndroidX core / lifecycle ---
-ktx = "1.19.1"
+ktx = "1.15.0"
 appcompat = "1.8.0"
 androidMaterial = "1.14.0"
-lifecycle = "2.11.0"
+lifecycle = "2.8.7"
 activityCompose = "1.13.0"
 coreSplashscreen = "1.2.0"
 androidxWindowCore = "1.5.1"           # window-core layout WindowSizeClass
 
 # --- Compose ---
 composeBom = "2025.12.01"              # latest stable BOM compatible with Kotlin 2.2.10
-androidMaterial3Adaptive = "1.3.0"     # adaptive skips 1.1.1: 1.1.0 -> 1.2.0
-navigation3 = "1.2.0"
-lifecycleViewmodelNavigation3 = "2.11.0"
+androidMaterial3Adaptive = "1.0.0"     # adaptive skips 1.1.1: 1.1.0 -> 1.2.0
+navigation3 = "1.0.0-alpha01"
+lifecycleViewmodelNavigation3 = "2.8.7"
 materialIconsExtended = "1.7.8"
 coilCompose = "2.7.0"
 composeShimmer = "1.5.0"
@@ -53,14 +53,12 @@ jsoup = "1.24.1"
 accompanistSystemuicontroller = "0.36.0"
 
 # --- Dependency injection & background work ---
-daggerHilt = "2.60.1"                  # 2.57.2 is the newest line that fixes the Kotlin 2.2 metadata bug (#4779) while still running on KSP1 / AGP 8.x
-androidxHilt = "1.4.0"
-hiltAndroidTesting = "2.60.1"
+koin = "4.0.2"
 workRuntimeKtx = "2.12.0"              # latest stable at plan time
 
 # --- Networking & serialization ---
 retrofit = "3.0.0"
-okhttp = "5.5.1"
+okhttp = "4.12.0"
 moshi = "1.15.2"
 kotlinxSerializationJson = "1.12.0"     # powers Navigation-3 type-safe routes
 androidxBrowser = "1.10.0"                # Chrome Custom Tabs for the detail screen
@@ -97,6 +95,7 @@ mockitoKotlin = "5.4.0"
 
 # --- Misc ---
 desugarJdkLibs = "2.1.5"
+locCompose = "165361b"                    # JitPack commit build: first tag with Android AAR publication (ADR-014); 1.0.1 lacks android artifacts
 
 [libraries]
 # --- AndroidX core / lifecycle ---
@@ -136,12 +135,11 @@ androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runt
 androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 
 # --- Dependency injection & background work ---
-dagger-hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "daggerHilt" }
-hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "daggerHilt" }
-hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", version.ref = "hiltAndroidTesting" }
-android-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "androidxHilt" }
-android-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "androidxHilt" }
-android-hilt-work-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "androidxHilt" }
+koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
+koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
+koin-androidx-compose = { module = "io.insert-koin:koin-androidx-compose", version.ref = "koin" }
+koin-androidx-workmanager = { module = "io.insert-koin:koin-androidx-workmanager", version.ref = "koin" }
+koin-test = { module = "io.insert-koin:koin-test", version.ref = "koin" }
 work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "workRuntimeKtx" }
 androidx-work-testing = { module = "androidx.work:work-testing", version.ref = "workRuntimeKtx" }
 
@@ -175,6 +173,7 @@ datastore-preferences = { module = "androidx.datastore:datastore-preferences", v
 # --- Coroutines ---
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
+kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 
@@ -190,6 +189,7 @@ firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "fir
 firebase-analytics-ktx = { module = "com.google.firebase:firebase-analytics-ktx" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 firebase-perf = { module = "com.google.firebase:firebase-perf" }
+firebase-config = { module = "com.google.firebase:firebase-config" }
 profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
 androidx-benchmark-macrobenchmark-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "androidxBenchmarkJunit4" }
 
@@ -206,6 +206,8 @@ mockito-android = { module = "org.mockito:mockito-android", version.ref = "mocki
 
 # --- Misc ---
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugarJdkLibs" }
+loc-compose = { module = "com.github.imkao0.multiplatform-Localization:LocCompose-android", version.ref = "locCompose" }
+loc-core = { module = "com.github.imkao0.multiplatform-Localization:LocCore-android", version.ref = "locCompose" }
 
 # --- Gradle plugin markers (compileOnly deps for the build-logic convention plugins) ---
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "androidGradlePlugin" }
@@ -222,7 +224,6 @@ kotlin-compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
-hilt-gradle = { id = "com.google.dagger.hilt.android", version.ref = "daggerHilt" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 gms = { id = "com.google.gms.google-services", version.ref = "gmsPlugin" }
@@ -236,6 +237,9 @@ weaver-android-application-compose = { id = "weaver.android.application.compose"
 weaver-android-application-firebase = { id = "weaver.android.application.firebase", version = "1.0" }
 weaver-android-library = { id = "weaver.android.library", version = "1.0" }
 weaver-android-library-compose = { id = "weaver.android.library.compose", version = "1.0" }
-weaver-android-hilt = { id = "weaver.android.hilt", version = "1.0" }
+weaver-android-koin = { id = "weaver.android.koin", version = "1.0" }
 weaver-android-room = { id = "weaver.android.room", version = "1.0" }
 weaver-android-test = { id = "weaver.android.test", version = "1.0" }
+
+# --- Localization SDK (JitPack) ---
+loc-gradle-plugin = { id = "com.github.imkao0.localization", version.ref = "locCompose" }

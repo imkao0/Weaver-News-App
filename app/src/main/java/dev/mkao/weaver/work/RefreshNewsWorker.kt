@@ -1,16 +1,12 @@
 package dev.mkao.weaver.work
 
 import android.content.Context
-import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
 import dev.mkao.weaver.data.preferences.UserPreferencesRepository
 import dev.mkao.weaver.domain.repository.BookmarksRepository
 import dev.mkao.weaver.domain.repository.HeadlinesRepository
 import dev.mkao.weaver.util.NotificationHelper
-import dev.mkao.weaver.util.Result
 import kotlinx.coroutines.flow.first
 import timber.log.Timber
 import java.io.IOException
@@ -19,10 +15,9 @@ import java.io.IOException
  * Periodic worker that checks for fresh headlines and posts a notification
  * when new articles arrive.
  */
-@HiltWorker
-class RefreshNewsWorker @AssistedInject constructor(
-    @Assisted private val appContext: Context,
-    @Assisted workerParameters: WorkerParameters,
+class RefreshNewsWorker(
+    private val appContext: Context,
+    workerParameters: WorkerParameters,
     private val repository: HeadlinesRepository,
     private val bookmarksRepository: BookmarksRepository,
     private val preferencesRepository: UserPreferencesRepository,

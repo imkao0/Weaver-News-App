@@ -18,10 +18,10 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
-import dev.mkao.weaver.R
+import com.localization.sdk.generated.L10n
+import com.localization.sdk.loccompose.localizedString
 import dev.mkao.weaver.domain.model.Article
 import dev.mkao.weaver.presentation.common.components.cards.CardArticle
 import dev.mkao.weaver.presentation.common.components.cards.WeaverCoverFlowCard
@@ -84,7 +84,7 @@ internal fun CategoryStoriesContent(
 
         articles.isEmpty() -> {
             ErrorContent(
-                message = error ?: stringResource(R.string.no_articles_available),
+                message = error ?: localizedString(L10n.no_articles_available),
                 onRetry = onRetry,
             )
         }

@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.weaver.android.library)
     alias(libs.plugins.weaver.android.library.compose)
-    alias(libs.plugins.weaver.android.hilt)
+    alias(libs.plugins.weaver.android.koin)
     alias(libs.plugins.weaver.android.room)
 }
 
@@ -16,6 +16,5 @@ dependencies {
     implementation project(':resources')
 
     implementation libs.work.runtime.ktx
-    implementation libs.android.hilt.work
-    ksp libs.android.hilt.work.compiler
+    implementation libs.koin.androidx.workmanager
 }

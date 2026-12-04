@@ -39,15 +39,16 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.localization.sdk.generated.L10n
+import com.localization.sdk.loccompose.localizedString
 import dev.mkao.weaver.R
 import dev.mkao.weaver.domain.model.Article
 import dev.mkao.weaver.presentation.common.components.feedback.ArticleCardShimmerEffect
@@ -65,7 +66,7 @@ private const val SHIMMER_PLACEHOLDER_COUNT = 5
 @Composable
 fun SearchScreen(
     onArticleClick: (Article) -> Unit,
-    viewModel: SearchViewModel = hiltViewModel(),
+    viewModel: SearchViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val recentSearches by viewModel.recentSearches.collectAsStateWithLifecycle()
@@ -149,7 +150,7 @@ private fun WeaverSearchBar(
             .clip(RoundedCornerShape(Dimens.RadiusMediumLarge)),
         placeholder = {
             Text(
-                text = stringResource(R.string.search_for_articles),
+                text = localizedString(L10n.search_for_articles),
                 color = Color.LightGray,
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -157,7 +158,7 @@ private fun WeaverSearchBar(
         leadingIcon = {
             Icon(
                 painter = painterResource(id = R.drawable.ic_search),
-                contentDescription = stringResource(R.string.nav_search),
+                contentDescription = localizedString(L10n.nav_search),
                 tint = WeaverTertiary,
                 modifier = Modifier.size(Dimens.RadiusCircular),
             )
@@ -265,14 +266,14 @@ private fun RecentSearchHistory(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(R.string.recent_searches),
+                    text = localizedString(L10n.recent_searches),
                     color = MaterialTheme.colorScheme.onBackground,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    text = stringResource(R.string.clear),
+                    text = localizedString(L10n.clear),
                     color = WeaverTertiary,
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.clickable(onClick = onClearAll),

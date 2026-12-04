@@ -2,7 +2,6 @@ package dev.mkao.weaver.features.details
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.mkao.weaver.data.preferences.UserPreferencesRepository
 import dev.mkao.weaver.domain.analytics.AnalyticsEvent
 import dev.mkao.weaver.domain.analytics.AnalyticsHelper
@@ -17,10 +16,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class DetailViewModel @Inject constructor(
+class DetailViewModel(
     private val repository: BookmarksRepository,
     private val preferencesRepository: UserPreferencesRepository,
     private val analyticsHelper: AnalyticsHelper,

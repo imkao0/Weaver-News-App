@@ -2,7 +2,6 @@ package dev.mkao.weaver.features.videofeed
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.mkao.weaver.data.preferences.UserPreferencesRepository
 import dev.mkao.weaver.domain.model.VideoItem
 import dev.mkao.weaver.domain.repository.VideoRepository
@@ -15,7 +14,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.io.IOException
-import javax.inject.Inject
 
 data class VideoPlayerState(
     val videos: List<VideoItem> = emptyList(),
@@ -28,8 +26,7 @@ data class VideoPlayerState(
  * [VideoRepository] feed as the grid so swiping vertically pages through the
  * same list, and persists favorite toggles via DataStore.
  */
-@HiltViewModel
-class VideoPlayerViewModel @Inject constructor(
+class VideoPlayerViewModel(
     private val videoRepository: VideoRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {

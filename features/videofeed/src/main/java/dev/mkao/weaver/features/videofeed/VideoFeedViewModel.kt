@@ -2,7 +2,6 @@ package dev.mkao.weaver.features.videofeed
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.mkao.weaver.domain.model.VideoItem
 import dev.mkao.weaver.domain.repository.VideoRepository
 import dev.mkao.weaver.util.AppConstants
@@ -13,7 +12,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.IOException
-import javax.inject.Inject
 
 data class VideoFeedState(
     val videos: List<VideoItem> = emptyList(),
@@ -21,8 +19,7 @@ data class VideoFeedState(
     val error: String? = null,
 )
 
-@HiltViewModel
-class VideoFeedViewModel @Inject constructor(
+class VideoFeedViewModel(
     private val videoRepository: VideoRepository,
 ) : ViewModel() {
 

@@ -47,14 +47,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.localization.sdk.generated.L10n
+import com.localization.sdk.loccompose.localizedString
 import dev.mkao.weaver.R
 import dev.mkao.weaver.util.AppConstants
 import dev.mkao.weaver.util.Dimens
@@ -68,7 +69,7 @@ import dev.mkao.weaver.util.NewsCategories
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoriesScreen(
-    viewModel: CategoriesViewModel = hiltViewModel(),
+    viewModel: CategoriesViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var topicQuery by rememberSaveable { mutableStateOf("") }
@@ -89,7 +90,7 @@ fun CategoriesScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = stringResource(R.string.manage_topics),
+                        text = localizedString(L10n.manage_topics),
                         color = MaterialTheme.colorScheme.onBackground,
                         style = MaterialTheme.typography.titleLarge,
                     )
@@ -127,7 +128,7 @@ fun CategoriesScreen(
                 // ---------------- Topics section ----------------
                 if (visibleTopics.isNotEmpty()) {
                     item(key = "topics_header", span = { GridItemSpan(maxLineSpan) }) {
-                        SectionHeader(text = stringResource(R.string.topics))
+                        SectionHeader(text = localizedString(L10n.topics))
                     }
                     items(visibleTopics, key = { "topic_${it.apiValue}" }) { category ->
                         CategoryBox(
@@ -175,7 +176,7 @@ private fun TopicSearchField(
             .clip(RoundedCornerShape(Dimens.MediumIconSize)),
         placeholder = {
             Text(
-                text = stringResource(R.string.search),
+                text = localizedString(L10n.search),
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -183,7 +184,7 @@ private fun TopicSearchField(
         leadingIcon = {
             Icon(
                 painter = painterResource(id = R.drawable.ic_search),
-                contentDescription = stringResource(R.string.search),
+                contentDescription = localizedString(L10n.search),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(Dimens.IconSmall),
             )
@@ -278,7 +279,7 @@ private fun CategoryBox(
         if (isSelected) {
             Icon(
                 imageVector = Icons.Filled.CheckCircle,
-                contentDescription = stringResource(R.string.selected),
+                contentDescription = localizedString(L10n.selected),
                 tint = selectionColor,
                 modifier = Modifier
                     .align(Alignment.TopEnd)

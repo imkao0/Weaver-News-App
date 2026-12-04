@@ -34,16 +34,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.mkao.weaver.R
+import org.koin.androidx.compose.koinViewModel
+import com.localization.sdk.generated.L10n
+import com.localization.sdk.loccompose.localizedString
 import dev.mkao.weaver.domain.model.Article
 import dev.mkao.weaver.presentation.common.components.cards.CardArticle
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.min
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Bookmarks screen — observes the reactive bookmark stream, so a bookmark
@@ -53,7 +54,7 @@ import kotlin.math.min
 @Composable
 fun BookmarkScreen(
     onArticleClick: (Article) -> Unit,
-    viewModel: BookmarkViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
+    viewModel: BookmarkViewModel = koinViewModel(),
 ) {
     val bookmarkedArticles by viewModel.bookmarkedArticles.collectAsStateWithLifecycle()
     var isMenuExpanded by remember { mutableStateOf(false) }
@@ -63,7 +64,7 @@ fun BookmarkScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        stringResource(R.string.Favourites),
+                        localizedString(L10n.Favourites),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
@@ -72,7 +73,7 @@ fun BookmarkScreen(
                     IconButton(onClick = { isMenuExpanded = true }) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
-                            contentDescription = stringResource(R.string.more_options),
+                            contentDescription = localizedString(L10n.more_options),
                             tint = MaterialTheme.colorScheme.onBackground,
                         )
                     }
@@ -81,7 +82,7 @@ fun BookmarkScreen(
                         onDismissRequest = { isMenuExpanded = false },
                     ) {
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.clear_all_bookmarks)) },
+                            text = { Text(localizedString(L10n.clear_all_bookmarks)) },
                             onClick = {
                                 isMenuExpanded = false
                                 viewModel.clearAllBookmarks()
@@ -99,7 +100,7 @@ fun BookmarkScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = stringResource(R.string.no_bookmarks_yet),
+                        text = localizedString(L10n.no_bookmarks_yet),
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }

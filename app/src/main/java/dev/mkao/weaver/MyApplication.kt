@@ -2,7 +2,6 @@ package dev.mkao.weaver
 
 import android.app.Application
 import android.util.Log
-import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -10,18 +9,33 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.google.android.material.color.DynamicColors
-import dagger.hilt.android.HiltAndroidApp
+import dev.mkao.weaver.common.di.analyticsModule
+import dev.mkao.weaver.data.di.databaseModule
+import dev.mkao.weaver.data.di.networkModule
+import dev.mkao.weaver.data.di.preferencesModule
+import dev.mkao.weaver.data.di.repositoryModule
+import dev.mkao.weaver.data.network.RemoteConfigApiKeyProvider
+import dev.mkao.weaver.di.appModule
+import dev.mkao.weaver.localization.WeaverLocalization
 import dev.mkao.weaver.util.NotificationHelper
 import dev.mkao.weaver.work.RefreshNewsWorker
+import org.koin.android.ext.android.get
+import org.koin.android.ext.koin.androidContext
+import org.koin.android.ext.koin.androidLogger
+import org.koin.androidx.workmanager.factory.KoinWorkerFactory
+import org.koin.androidx.workmanager.koin.workManagerFactory
+import org.koin.core.context.startKoin
+import org.koin.core.logger.Level
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 
-@HiltAndroidApp
 class MyApplication : Application(), Configuration.Provider {
 
-    @Inject
-    lateinit var workerFactory: HiltWorkerFactory
+    private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
         super.onCreate()
@@ -29,14 +43,32 @@ class MyApplication : Application(), Configuration.Provider {
             Timber.plant(Timber.DebugTree())
         }
 
+        startKoin {
+            if (BuildConfig.DEBUG) {
+                androidLogger(Level.ERROR)
+            }
+            androidContext(this@MyApplication)
+            workManagerFactory()
+            modules(
+                analyticsModule,
+                databaseModule,
+                networkModule,
+                preferencesModule,
+                repositoryModule,
+                appModule,
+            )
+        }
+
         DynamicColors.applyToActivitiesIfAvailable(this)
+        WeaverLocalization.initialize(this)
         NotificationHelper.createNotificationChannel(this)
         enqueuePeriodicNewsRefresh()
+        applicationScope.launch { get<RemoteConfigApiKeyProvider>().refresh() }
     }
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
-            .setWorkerFactory(workerFactory)
+            .setWorkerFactory(get<KoinWorkerFactory>())
             .setMinimumLoggingLevel(if (BuildConfig.DEBUG) Log.DEBUG else Log.INFO)
             .build()
 

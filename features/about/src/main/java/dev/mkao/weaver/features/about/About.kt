@@ -20,9 +20,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import com.localization.sdk.generated.L10n
+import com.localization.sdk.loccompose.localizedString
 import dev.mkao.weaver.R
 import dev.mkao.weaver.util.Dimens
 
@@ -57,7 +58,7 @@ fun AboutMe() {
             )
         }
         Text(
-            text = stringResource(R.string.AboutTitle),
+            text = localizedString(L10n.AboutTitle),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -71,7 +72,7 @@ fun AboutMe() {
         )
         Spacer(modifier = Modifier.height(Dimens.PaddingMediumSmall))
         Text(
-            text = stringResource(R.string.About),
+            text = localizedString(L10n.About),
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Normal,
             textAlign = TextAlign.Center,

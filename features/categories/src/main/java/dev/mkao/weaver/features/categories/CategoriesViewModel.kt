@@ -2,7 +2,6 @@ package dev.mkao.weaver.features.categories
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.mkao.weaver.data.preferences.UserPreferencesRepository
 import dev.mkao.weaver.domain.analytics.AnalyticsEvent
 import dev.mkao.weaver.domain.analytics.AnalyticsHelper
@@ -21,10 +20,8 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class CategoriesViewModel @Inject constructor(
+class CategoriesViewModel(
     private val repository: HeadlinesRepository,
     private val preferencesRepository: UserPreferencesRepository,
     private val analyticsHelper: AnalyticsHelper,

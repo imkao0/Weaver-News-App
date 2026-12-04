@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.weaver.android.library)
-    alias(libs.plugins.weaver.android.hilt)
+    alias(libs.plugins.weaver.android.koin)
     alias(libs.plugins.weaver.android.room)
     alias(libs.plugins.ksp)
 }
@@ -43,8 +43,12 @@ dependencies {
 
     implementation libs.timber
 
+    implementation platform(libs.firebase.bom)
+    implementation libs.firebase.config
+
     debugImplementation libs.chucker.debug
     releaseImplementation libs.chucker.release
 
     implementation libs.kotlinx.coroutines.core
+    implementation libs.kotlinx.coroutines.play.services
 }
