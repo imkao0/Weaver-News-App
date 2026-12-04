@@ -4,11 +4,8 @@ import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
 import dev.mkao.weaver.domain.analytics.AnalyticsEvent
 import dev.mkao.weaver.domain.analytics.AnalyticsHelper
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class FirebaseAnalyticsHelper @Inject constructor(
+class FirebaseAnalyticsHelper(
     private val firebaseAnalytics: FirebaseAnalytics,
 ) : AnalyticsHelper {
 

@@ -5,14 +5,11 @@ import dev.mkao.weaver.data.database.asDatabaseModel
 import dev.mkao.weaver.data.database.asDomainModel
 import dev.mkao.weaver.domain.model.Article
 import dev.mkao.weaver.domain.repository.BookmarksRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-@Singleton
-class BookmarksRepositoryImpl @Inject constructor(
+class BookmarksRepositoryImpl(
     private val newsDao: NewsDao,
 ) : BookmarksRepository {
 

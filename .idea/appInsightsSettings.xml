@@ -9,10 +9,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="dev.mkao.weaver" />
+                  <option name="mobileSdkAppId" value="1:717460832368:android:a6588d6acf4ead221ef4b5" />
+                  <option name="projectId" value="weaver-d36b6" />
+                  <option name="projectNumber" value="717460832368" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />

@@ -9,13 +9,10 @@ import dev.mkao.weaver.domain.model.RecentSearch
 import dev.mkao.weaver.domain.repository.SearchRepository
 import dev.mkao.weaver.util.Result
 import dev.mkao.weaver.util.safeApiCall
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-@Singleton
-class SearchRepositoryImpl @Inject constructor(
+class SearchRepositoryImpl(
     private val newsApi: NewsApi,
     private val recentSearchDao: RecentSearchDao,
 ) : SearchRepository {

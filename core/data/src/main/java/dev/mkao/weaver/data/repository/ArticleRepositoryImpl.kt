@@ -7,15 +7,12 @@ import dev.mkao.weaver.domain.repository.HeadlinesRepository
 import dev.mkao.weaver.domain.repository.ArticleRepository
 import dev.mkao.weaver.domain.repository.SearchRepository
 import dev.mkao.weaver.util.Result
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 
 /**
  * Modern implementation that delegates to the new focused repositories.
  */
-@Singleton
-class ArticleRepositoryImpl @Inject constructor(
+class ArticleRepositoryImpl(
     private val headlinesRepo: HeadlinesRepository,
     private val searchRepo: SearchRepository,
     private val bookmarksRepo: BookmarksRepository,

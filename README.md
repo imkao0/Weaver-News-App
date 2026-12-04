@@ -80,8 +80,8 @@ Kotlin is a modern, cross-platform, statically typed programming language. It is
 ### [Jetpack Compose](https://developer.android.com/jetpack/compose)
 Android’s modern, declarative UI toolkit. It simplifies and accelerates UI development with less code, powerful tools, and intuitive Kotlin APIs.
 
-### [Hilt (Dagger)](https://dagger.dev/hilt/)
-A dependency injection library for Android that reduces the boilerplate of doing manual DI. It provides a standard way to use Dagger in your application.
+### [Koin](https://insert-koin.io/)
+A pragmatic lightweight dependency injection framework for Kotlin & Android that reduces boilerplate and simplifies dependency graph management.
 
 ### [Retrofit](https://square.github.io/retrofit/) & [OkHttp](https://square.github.io/okhttp/)
 The gold standard for networking on Android. Retrofit turns your HTTP API into a Java/Kotlin interface, while OkHttp handles the efficient underlying transport.

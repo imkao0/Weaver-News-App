@@ -12,6 +12,9 @@ java {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // kotlin-dsl compiles this module with Gradle's embedded Kotlin (2.0.x),
+        // which cannot read metadata from newer plugin jars (e.g. KSP 2.3.x).
+        freeCompilerArgs.add("-Xskip-metadata-version-check")
     }
 }
 
@@ -44,9 +47,9 @@ gradlePlugin {
             id = "weaver.android.library.compose"
             implementationClass = "dev.mkao.weaver.buildlogic.AndroidLibraryComposeConventionPlugin"
         }
-        register("androidHilt") {
-            id = "weaver.android.hilt"
-            implementationClass = "dev.mkao.weaver.buildlogic.AndroidHiltConventionPlugin"
+        register("androidKoin") {
+            id = "weaver.android.koin"
+            implementationClass = "dev.mkao.weaver.buildlogic.AndroidKoinConventionPlugin"
         }
         register("androidRoom") {
             id = "weaver.android.room"
